@@ -28,6 +28,49 @@ form.addEventListener("submit", async (event) => {
 
 // Получение пользователей (SELECT)
 async function loadUsers() {
+    // Вход через GitHub
+const githubLogin = document.getElementById("githubLogin");
+const logout = document.getElementById("logout");
+const authStatus = document.getElementById("authStatus");
+
+githubLogin.addEventListener("click", async () => {
+    const { error } = await db.auth.signInWithOAuth({
+        provider: "github",
+        options: {
+            redirectTo: "https://insomniaitsme.github.io/mobile-app/"
+        }
+    });
+
+    if (error) {
+        authStatus.textContent = error.message;
+    }
+});
+
+// Проверка авторизации
+db.auth.onAuthStateChange((event, session) => {
+    if (session) {
+        const user = session.user;
+
+        authStatus.textContent = "Вы вошли как: " +
+            (user.user_metadata.user_name || user.email);
+
+        githubLogin.hidden = true;
+        logout.hidden = false;
+    } else {
+        authStatus.textContent = "Вы не авторизованы";
+        githubLogin.hidden = false;
+        logout.hidden = true;
+    }
+});
+
+// Выход из аккаунта
+logout.addEventListener("click", async () => {
+    const { error } = await db.auth.signOut();
+
+    if (error) {
+        authStatus.textContent = error.message;
+    }
+});
     const { data, error } = await db
         .from("users")
         .select("*");
