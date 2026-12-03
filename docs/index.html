@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Регистрация пользователей</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f2f5;
+            max-width: 500px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        input, button {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+        button {
+            background: #16834b;
+            color: white;
+            cursor: pointer;
+        }
+        section {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <section>
+        <h2>Регистрация пользователя</h2>
+        <form id="registerForm">
+            <input id="name" placeholder="Имя" required>
+            <input id="email" type="email" placeholder="Учебный email" required>
+            <button type="submit">Зарегистрироваться</button>
+        </form>
+        <p id="message"></p>
+    </section>
+
+    <section>
+        <h2>Список пользователей</h2>
+        <button id="loadUsers">Обновить список</button>
+        <ul id="users"></ul>
+    </section>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="script.js"></script>
+</body>
+</html>
