@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Регистрация — Firebase</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f2f5;
+            max-width: 500px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+        section {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        input, button {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+        button {
+            background: #e58b16;
+            color: white;
+            cursor: pointer;
+        }
+        button:disabled {
+            opacity: 0.5;
+            cursor: default;
+        }
+    </style>
+</head>
+<body>
+    <h1>Firebase</h1>
+    <section>
+        <h2>Авторизация</h2>
+        <button id="githubLogin" style="background: #24292e;">
+            Войти через GitHub
+        </button>
+        <p id="authStatus">Вы не авторизованы</p>
+        <button id="logout" hidden>Выйти</button>
+    </section>
+
+    <section>
+        <h2>Регистрация пользователя</h2>
+        <form id="registerForm">
+            <input id="name" placeholder="Имя" required>
+            <input id="email" type="email"
+                   placeholder="Учебный email" required>
+            <button id="registerButton" type="submit" disabled>
+                Зарегистрироваться
+            </button>
+        </form>
+        <p id="message"></p>
+    </section>
+
+    <section>
+        <h2>Список пользователей</h2>
+        <button id="loadUsers" disabled>Обновить список</button>
+        <ul id="users"></ul>
+    </section>
+
+    <a href="../">Перейти на сайт Supabase</a>
+
+    <script type="module" src="script.js"></script>
+</body>
+</html>
