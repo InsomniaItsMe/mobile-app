@@ -1,17 +1,57 @@
-# mobile_app
+# Мобильная разработка
 
-A new Flutter project.
+**Выполнил: Буянов Никита**
 
-## Getting Started
+## Демонстрация проектов
 
-This project is a starting point for a Flutter application.
+- [Веб-приложение Supabase](https://insomniaitsme.github.io/mobile-app/)
+- [Веб-приложение Firebase](https://insomniaitsme.github.io/mobile-app/firebase/)
+- [Приложение Flutter Web](https://insomniaitsme.github.io/mobile-app/flutter/)
+- [Сборки Android APK](https://github.com/InsomniaItsMe/mobile-app/actions/workflows/build.yml)
+- [Сборки Flutter Web](https://github.com/InsomniaItsMe/mobile-app/actions/workflows/web.yml)
 
-A few resources to get you started if this is your first Flutter project:
+## Реализованный функционал
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+### Supabase
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+- Авторизация через GitHub.
+- Подключение базы данных PostgreSQL.
+- Регистрация пользователей.
+- Получение списка записей.
+- Настройка прав доступа RLS.
+
+### Firebase
+
+- Авторизация через GitHub.
+- Работа с Cloud Firestore.
+- Чтение и запись данных.
+
+### Мобильное приложение
+
+Приложение разработано на Flutter и Dart.
+
+Поддерживается запуск на Android и в браузере.
+Реализован вход через GitHub с использованием
+Firebase Authentication и выход из аккаунта.
+
+### Автоматизация сборки
+
+GitHub Actions используется для создания APK,
+сборки Flutter Web и публикации на GitHub Pages.
+
+## Структура репозитория
+
+| Файл или папка | Назначение |
+|---|---|
+| lib/main.dart | Код приложения Flutter |
+| android/ | Конфигурация Android |
+| docs/ | Сайт Supabase |
+| docs/firebase/ | Сайт Firebase |
+| web/ | Конфигурация веб-приложения |
+| pubspec.yaml | Зависимости Flutter |
+| .github/workflows/ | Автоматизация сборки |
+
+## Технологии
+
+Dart, Flutter, Firebase, Supabase, PostgreSQL,
+HTML, CSS, JavaScript, GitHub Actions.
