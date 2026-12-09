@@ -1,10 +1,27 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp();
+
+  if (kIsWeb) {
+    await Firebase.initializeApp(
+      options: const FirebaseOptions(
+        apiKey: 'AIzaSyCzIDNNRUPXefkYl9nQpZ-yroyEQiHoTKA',
+        authDomain: 'mobile-app-2da33.firebaseapp.com',
+        projectId: 'mobile-app-2da33',
+        storageBucket: 'mobile-app-2da33.firebasestorage.app',
+        messagingSenderId: '46233112628',
+        appId: '1:46233112628:web:063eab79cfe3c02d44ba61',
+        measurementId: 'G-6JEZMHYMR9',
+      ),
+    );
+  } else {
+    await Firebase.initializeApp();
+  }
+
   runApp(const MyApp());
 }
 
@@ -31,7 +48,12 @@ class LoginPage extends StatelessWidget {
   Future<void> login(BuildContext context) async {
     try {
       final provider = GithubAuthProvider();
-      await FirebaseAuth.instance.signInWithProvider(provider);
+
+      if (kIsWeb) {
+        await FirebaseAuth.instance.signInWithPopup(provider);
+      } else {
+        await FirebaseAuth.instance.signInWithProvider(provider);
+      }
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
