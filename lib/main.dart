@@ -150,6 +150,29 @@ class _LoginPageState extends State<LoginPage> {
       }
 
       final result = kIsWeb
+        String? result;
+
+if (kIsWeb) {
+  for (int attempt = 0; attempt < 6; attempt++) {
+    try {
+      result = await messaging.getToken(
+        vapidKey: webVapidKey,
+        serviceWorkerScriptPath:
+            Uri.base.resolve('firebase-messaging-sw.js').toString(),
+      );
+      break;
+    } catch (e) {
+      final workerNotReady =
+          e.toString().toLowerCase().contains('no active service worker');
+
+      if (!workerNotReady || attempt == 5) rethrow;
+
+      await Future.delayed(const Duration(seconds: 1));
+    }
+  }
+} else {
+  result = await messaging.getToken();
+}
           ? await messaging.getToken(
               vapidKey: webVapidKey,
               serviceWorkerScriptPath:
