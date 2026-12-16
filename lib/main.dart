@@ -1,9 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 
-void main() async {
+const webVapidKey = String.fromEnvironment('FCM_WEB_VAPID_KEY');
+final messengerKey = GlobalKey<ScaffoldMessengerState>();
+
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   if (kIsWeb) {
@@ -31,6 +38,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      scaffoldMessengerKey: messengerKey,
       debugShowCheckedModeBanner: false,
       title: 'Mobile App',
       theme: ThemeData(
@@ -42,8 +50,139 @@ class MyApp extends StatelessWidget {
   }
 }
 
-class LoginPage extends StatelessWidget {
+class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
+
+  @override
+  State<LoginPage> createState() => _LoginPageState();
+}
+
+class _LoginPageState extends State<LoginPage> {
+  StreamSubscription<RemoteMessage>? subscription;
+  String? token;
+  String status = '';
+  bool busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+
+    subscription = FirebaseMessaging.onMessage.listen((message) {
+      final messenger = messengerKey.currentState;
+      if (!mounted || messenger == null) return;
+
+      final title = message.notification?.title ?? 'Уведомление';
+      final body = message.notification?.body ?? '';
+
+      messenger.hideCurrentMaterialBanner();
+      messenger.showMaterialBanner(
+        MaterialBanner(
+          backgroundColor: const Color(0xFF176B58),
+          leading: const Icon(
+            Icons.notifications_active,
+            color: Colors.white,
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 18,
+                ),
+              ),
+              Text(
+                body,
+                style: const TextStyle(color: Colors.white),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => messenger.hideCurrentMaterialBanner(),
+              style: TextButton.styleFrom(
+                foregroundColor: Colors.white,
+              ),
+              child: const Text('Закрыть'),
+            ),
+          ],
+        ),
+      );
+    });
+  }
+
+  @override
+  void dispose() {
+    subscription?.cancel();
+    super.dispose();
+  }
+
+  Future<void> enablePush() async {
+    if (busy) return;
+
+    setState(() {
+      busy = true;
+      status = 'Подключение...';
+    });
+
+    try {
+      if (kIsWeb && webVapidKey.isEmpty) {
+        throw Exception('Не задан FCM_WEB_VAPID_KEY');
+      }
+
+      final messaging = FirebaseMessaging.instance;
+
+      if (kIsWeb && !await messaging.isSupported()) {
+        throw Exception('Браузер не поддерживает FCM');
+      }
+
+      final settings = await messaging.requestPermission();
+
+      if (settings.authorizationStatus != AuthorizationStatus.authorized &&
+          settings.authorizationStatus != AuthorizationStatus.provisional) {
+        if (mounted) {
+          setState(() => status = 'Уведомления запрещены');
+        }
+        return;
+      }
+
+      final result = kIsWeb
+          ? await messaging.getToken(
+              vapidKey: webVapidKey,
+              serviceWorkerScriptPath:
+                  Uri.base.resolve('firebase-messaging-sw.js').toString(),
+            )
+          : await messaging.getToken();
+
+      if (!mounted) return;
+
+      setState(() {
+        token = result;
+        status = result == null
+            ? 'Токен недоступен'
+            : 'Уведомления подключены';
+      });
+    } catch (e) {
+      if (mounted) setState(() => status = 'Ошибка: $e');
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  Future<void> copyToken() async {
+    if (token == null) return;
+
+    await Clipboard.setData(ClipboardData(text: token!));
+
+    if (mounted) {
+      messengerKey.currentState?.showSnackBar(
+        const SnackBar(content: Text('FCM-токен скопирован')),
+      );
+    }
+  }
 
   Future<void> login(BuildContext context) async {
     try {
@@ -70,7 +209,7 @@ class LoginPage extends StatelessWidget {
         centerTitle: true,
       ),
       body: Center(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: StreamBuilder<User?>(
             stream: FirebaseAuth.instance.authStateChanges(),
@@ -101,6 +240,26 @@ class LoginPage extends StatelessWidget {
                         await FirebaseAuth.instance.signOut();
                       },
                       child: const Text('Выйти из аккаунта'),
+                    ),
+                  const SizedBox(height: 16),
+                  OutlinedButton.icon(
+                    onPressed: busy ? null : enablePush,
+                    icon: const Icon(Icons.notifications),
+                    label: const Text('Включить уведомления'),
+                  ),
+                  if (status.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.all(8),
+                      child: Text(
+                        status,
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  if (token != null)
+                    TextButton.icon(
+                      onPressed: copyToken,
+                      icon: const Icon(Icons.copy),
+                      label: const Text('Скопировать FCM-токен'),
                     ),
                 ],
               );
