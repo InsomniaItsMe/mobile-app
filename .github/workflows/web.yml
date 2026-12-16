@@ -31,7 +31,9 @@ jobs:
         run: flutter pub get
 
       - name: Build Flutter Web
-        run: flutter build web --release --base-href /mobile-app/flutter/
+        env:
+          FCM_WEB_VAPID_KEY: ${{ vars.FCM_WEB_VAPID_KEY }}
+        run: flutter build web --release --base-href /mobile-app/flutter/ --dart-define="FCM_WEB_VAPID_KEY=$FCM_WEB_VAPID_KEY"
 
       - name: Prepare website
         run: |
