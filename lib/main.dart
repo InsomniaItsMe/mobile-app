@@ -8,6 +8,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 
 const webVapidKey = String.fromEnvironment('FCM_WEB_VAPID_KEY');
+
 final messengerKey = GlobalKey<ScaffoldMessengerState>();
 
 Future<void> main() async {
@@ -59,6 +60,7 @@ class LoginPage extends StatefulWidget {
 
 class _LoginPageState extends State<LoginPage> {
   StreamSubscription<RemoteMessage>? subscription;
+
   String? token;
   String status = '';
   bool busy = false;
@@ -69,12 +71,14 @@ class _LoginPageState extends State<LoginPage> {
 
     subscription = FirebaseMessaging.onMessage.listen((message) {
       final messenger = messengerKey.currentState;
+
       if (!mounted || messenger == null) return;
 
       final title = message.notification?.title ?? 'Уведомление';
       final body = message.notification?.body ?? '';
 
       messenger.hideCurrentMaterialBanner();
+
       messenger.showMaterialBanner(
         MaterialBanner(
           backgroundColor: const Color(0xFF176B58),
@@ -149,36 +153,31 @@ class _LoginPageState extends State<LoginPage> {
         return;
       }
 
-      final result = kIsWeb
-        String? result;
+      String? result;
 
-if (kIsWeb) {
-  for (int attempt = 0; attempt < 6; attempt++) {
-    try {
-      result = await messaging.getToken(
-        vapidKey: webVapidKey,
-        serviceWorkerScriptPath:
-            Uri.base.resolve('firebase-messaging-sw.js').toString(),
-      );
-      break;
-    } catch (e) {
-      final workerNotReady =
-          e.toString().toLowerCase().contains('no active service worker');
-
-      if (!workerNotReady || attempt == 5) rethrow;
-
-      await Future.delayed(const Duration(seconds: 1));
-    }
-  }
-} else {
-  result = await messaging.getToken();
-}
-          ? await messaging.getToken(
+      if (kIsWeb) {
+        for (int attempt = 0; attempt < 6; attempt++) {
+          try {
+            result = await messaging.getToken(
               vapidKey: webVapidKey,
               serviceWorkerScriptPath:
                   Uri.base.resolve('firebase-messaging-sw.js').toString(),
-            )
-          : await messaging.getToken();
+            );
+            break;
+          } catch (e) {
+            final workerNotReady = e
+                .toString()
+                .toLowerCase()
+                .contains('no active service worker');
+
+            if (!workerNotReady || attempt == 5) rethrow;
+
+            await Future.delayed(const Duration(seconds: 1));
+          }
+        }
+      } else {
+        result = await messaging.getToken();
+      }
 
       if (!mounted) return;
 
@@ -189,9 +188,13 @@ if (kIsWeb) {
             : 'Уведомления подключены';
       });
     } catch (e) {
-      if (mounted) setState(() => status = 'Ошибка: $e');
+      if (mounted) {
+        setState(() => status = 'Ошибка: $e');
+      }
     } finally {
-      if (mounted) setState(() => busy = false);
+      if (mounted) {
+        setState(() => busy = false);
+      }
     }
   }
 
@@ -200,11 +203,13 @@ if (kIsWeb) {
 
     await Clipboard.setData(ClipboardData(text: token!));
 
-    if (mounted) {
-      messengerKey.currentState?.showSnackBar(
-        const SnackBar(content: Text('FCM-токен скопирован')),
-      );
-    }
+    if (!mounted) return;
+
+    messengerKey.currentState?.showSnackBar(
+      const SnackBar(
+        content: Text('FCM-токен скопирован'),
+      ),
+    );
   }
 
   Future<void> login(BuildContext context) async {
@@ -218,8 +223,21 @@ if (kIsWeb) {
       }
     } catch (e) {
       if (!context.mounted) return;
+
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Ошибка: $e')),
+      );
+    }
+  }
+
+  Future<void> logout() async {
+    try {
+      await FirebaseAuth.instance.signOut();
+    } catch (e) {
+      if (!mounted) return;
+
+      messengerKey.currentState?.showSnackBar(
+        SnackBar(content: Text('Ошибка выхода: $e')),
       );
     }
   }
@@ -237,13 +255,24 @@ if (kIsWeb) {
           child: StreamBuilder<User?>(
             stream: FirebaseAuth.instance.authStateChanges(),
             builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(
+                  child: CircularProgressIndicator(),
+                );
+              }
+
               final user = snapshot.data;
 
               return Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.account_circle, size: 90),
+                  const Icon(
+                    Icons.account_circle,
+                    size: 90,
+                  ),
+
                   const SizedBox(height: 20),
+
                   Text(
                     user == null
                         ? 'Вход в приложение'
@@ -251,7 +280,9 @@ if (kIsWeb) {
                     textAlign: TextAlign.center,
                     style: const TextStyle(fontSize: 22),
                   ),
+
                   const SizedBox(height: 24),
+
                   if (user == null)
                     FilledButton(
                       onPressed: () => login(context),
@@ -259,17 +290,18 @@ if (kIsWeb) {
                     )
                   else
                     FilledButton(
-                      onPressed: () async {
-                        await FirebaseAuth.instance.signOut();
-                      },
+                      onPressed: logout,
                       child: const Text('Выйти из аккаунта'),
                     ),
+
                   const SizedBox(height: 16),
+
                   OutlinedButton.icon(
                     onPressed: busy ? null : enablePush,
                     icon: const Icon(Icons.notifications),
                     label: const Text('Включить уведомления'),
                   ),
+
                   if (status.isNotEmpty)
                     Padding(
                       padding: const EdgeInsets.all(8),
@@ -278,6 +310,7 @@ if (kIsWeb) {
                         textAlign: TextAlign.center,
                       ),
                     ),
+
                   if (token != null)
                     TextButton.icon(
                       onPressed: copyToken,
