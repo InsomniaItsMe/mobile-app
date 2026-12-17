@@ -342,3 +342,135 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 }
+class ProfilePage extends StatefulWidget {
+const ProfilePage({super.key});
+
+@override
+State<ProfilePage> createState() => _ProfilePageState();
+}
+
+class _ProfilePageState extends State<ProfilePage> {
+late Future<User?> userFuture;
+
+@override
+void initState() {
+super.initState();
+userFuture = loadUser();
+}
+
+Future<User?> loadUser() async {
+final user = FirebaseAuth.instance.currentUser;
+
+if (user == null) return null;
+
+await user.reload();
+
+return FirebaseAuth.instance.currentUser;
+}
+
+void refreshProfile() {
+setState(() {
+userFuture = loadUser();
+});
+}
+
+@override
+Widget build(BuildContext context) {
+return Scaffold(
+appBar: AppBar(
+title: const Text('Личный кабинет'),
+centerTitle: true,
+),
+body: FutureBuilder<User?>(
+future: userFuture,
+builder: (context, snapshot) {
+if (snapshot.connectionState ==
+ConnectionState.waiting) {
+return const Center(
+child: CircularProgressIndicator(),
+);
+}
+
+      if (snapshot.hasError) {
+        return Center(
+          child: FilledButton(
+            onPressed: refreshProfile,
+            child: const Text('Повторить загрузку'),
+          ),
+        );
+      }
+
+      final user = snapshot.data;
+
+      if (user == null) {
+        return const Center(
+          child: Text('Пользователь не авторизован'),
+        );
+      }
+
+      return Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: 420,
+            ),
+            child: Card(
+              elevation: 5,
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.account_circle,
+                      size: 100,
+                      color: Colors.blue,
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      user.displayName ?? 'Пользователь',
+                      style: const TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    ListTile(
+                      leading: const Icon(Icons.email),
+                      title: const Text('Email'),
+                      subtitle: Text(
+                        user.email ?? 'Не указан',
+                      ),
+                    ),
+                    ListTile(
+                      leading: const Icon(Icons.badge),
+                      title: const Text('ID пользователя'),
+                      subtitle: Text(user.uid),
+                    ),
+                    const SizedBox(height: 20),
+                    FilledButton.icon(
+                      onPressed: refreshProfile,
+                      icon: const Icon(Icons.refresh),
+                      label: const Text('Обновить данные'),
+                    ),
+                    const SizedBox(height: 12),
+                    OutlinedButton.icon(
+                      onPressed: () {
+                        Navigator.pop(context);
+                      },
+                      icon: const Icon(Icons.arrow_back),
+                      label: const Text('Назад'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    },
+  ),
+);
+}
+}
