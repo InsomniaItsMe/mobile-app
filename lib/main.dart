@@ -284,15 +284,17 @@ class _LoginPageState extends State<LoginPage> {
                   const SizedBox(height: 24),
 
                   if (user == null)
-                    FilledButton(
-                      onPressed: () => login(context),
-                      child: const Text('Войти через GitHub'),
-                    )
-                  else
-                    FilledButton(
-                      onPressed: logout,
-                      child: const Text('Выйти из аккаунта'),
-                      if (FirebaseAuth.instance.currentUser != null)
+  FilledButton(
+    onPressed: () => login(context),
+    child: const Text('Войти через GitHub'),
+  )
+else
+  FilledButton(
+    onPressed: logout,
+    child: const Text('Выйти из аккаунта'),
+  ),
+
+if (user != null)
   Padding(
     padding: const EdgeInsets.only(top: 12),
     child: FilledButton.icon(
@@ -308,7 +310,6 @@ class _LoginPageState extends State<LoginPage> {
       },
     ),
   ),
-                    ),
 
                   const SizedBox(height: 16),
 
