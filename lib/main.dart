@@ -292,6 +292,22 @@ class _LoginPageState extends State<LoginPage> {
                     FilledButton(
                       onPressed: logout,
                       child: const Text('Выйти из аккаунта'),
+                      if (FirebaseAuth.instance.currentUser != null)
+  Padding(
+    padding: const EdgeInsets.only(top: 12),
+    child: FilledButton.icon(
+      icon: const Icon(Icons.person),
+      label: const Text('Личный кабинет'),
+      onPressed: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => const ProfilePage(),
+          ),
+        );
+      },
+    ),
+  ),
                     ),
 
                   const SizedBox(height: 16),
